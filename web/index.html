@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CanteenWise | Campus canteen</title>
+<link rel="stylesheet" href="/style.css">
+<header><nav><strong><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#117750"/><path fill="white" d="M6 18h24q-2 10-12 10T6 18M17 16Q9 16 10 9q7 0 7 7M18 16Q17 6 27 6q0 10-9 10"/></svg>Canteen<span>Wise</span></strong>
+<div id="tabs"><a href="#overview">Overview</a><a href="#forecast">Forecast</a><a href="#logs">Waste logs</a><a href="#workflow">How it works</a></div>
+<button class="primary" id="open">＋ &nbsp; Log waste</button></nav></header>
+<main>
+<div class="row"><div><h1 id="heading"></h1><div id="sub"></div></div>
+<select id="days" aria-label="Reporting period"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="60">Last 60 days</option></select></div>
+<section id="overview">
+<div id="cards"></div>
+<div class="charts">
+<article><div class="row"><h2>Daily food waste</h2><small id="point"></small></div><div id="line"></div></article>
+<article><div class="row"><h2>Waste by dish</h2><button id="units">kg ⇄ %</button></div><div id="mix"></div></article>
+</div></section>
+<article id="forecast"><div class="row"><div><h2>Meal demand forecast</h2><div id="date"></div></div>
+<div class="controls"><label><input id="exam" type="checkbox"> Exam week</label><label><input id="holiday" type="checkbox"> Holiday</label>
+<select id="slot" aria-label="Forecast slot"><option>All meals</option><option>Breakfast</option><option>Lunch</option><option>Snacks</option></select></div></div>
+<div class="scroll"><table><thead><tr><th>Dish</th><th>Meal slot</th><th><i></i>Last prepared &nbsp; <i class="green"></i>Predicted demand</th><th>Prepare</th><th>Expected waste</th></tr></thead><tbody id="plan"></tbody></table></div></article>
+<article id="logs"><div class="row"><h2>Recorded batches</h2><a href="/logs.csv" download="canteen_logs.csv">Download full CSV ↓</a></div><div class="scroll"><table><thead><tr><th>Date</th><th>Dish</th><th>Slot</th><th>Prepared</th><th>Served</th><th>Waste</th><th>Bin fill</th></tr></thead><tbody id="entries"></tbody></table></div></article>
+<article id="workflow"><h2>Input → Processing → Output</h2>
+<h3>1 · Measure each batch</h3>Kitchen staff record prepared portions and sales from the till. A simulated scale measures discarded leftovers and a fill sensor reports bin capacity used. The college calendar supplies exam and holiday flags.
+<h3>2 · Learn demand patterns</h3>Python sums daily and dish waste. Waste % counts unserved portions divided by prepared portions. The weight ratio measures kilograms discarded per prepared portion. The model averages up to 28 recorded days per dish and slot after adjusting for calendar effects, then applies tomorrow’s calendar.
+<h3>3 · Plan the next service</h3>Prepare predicted sales plus a 5% buffer. Expected waste uses the historical weight of an unserved portion. At 80% fill, arrange collection. Review the highest-waste dish before changing the menu.
+<h3>Environmental benefits</h3>Smaller batches can reduce discarded food, conserve cooking water, save cooking energy and limit methane from landfill disposal.
+<h3>What the estimates mean</h3>We compare actual unserved portions with preparing 15% extra over sales. Each saved portion uses a nominal dish weight and an illustrative 2.5 kg CO₂e per kg of food. Negative savings mean extra waste. These are scenarios, not measured emissions.</article>
+<footer>CanteenWise &nbsp; · &nbsp; EVS prototype &nbsp; · &nbsp; Synthetic starting data</footer></main>
+<dialog><form><div class="row"><h2>Log waste / IoT reading</h2><button type="button" id="close" aria-label="Close">×</button></div>
+<p>Add a separate batch for today. Its counts will be added to existing totals.</p>
+<div class="fields"><label>Meal slot<select name="meal_slot" id="meal"><option>Breakfast</option><option>Lunch</option><option>Snacks</option></select></label>
+<label>Dish<select id="dish" name="dish_name"></select></label>
+<label>Prepared portions<input name="prepared_portions" type="number" min="1" required></label>
+<label>Served portions<input name="served_portions" type="number" min="0" required></label>
+<label>Waste (kg)<input name="leftover_waste_kg" type="number" min="0" step=".01" required></label>
+<label>Bin fill (%)<input name="bin_fill_pct" type="number" min="0" max="100" required></label>
+<label><input name="is_exam_week" value="1" type="checkbox"> Exam week</label><label><input name="is_holiday" value="1" type="checkbox"> Holiday</label></div>
+<p id="error" role="alert"></p><button class="primary">Save reading</button></form></dialog>
+<script src="/app.js"></script></html>
