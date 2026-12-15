@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CanteenWise | Campus canteen</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f5f7f6;font:14px 'Segoe UI',sans-serif;color:#192f29}main,nav{width:min(1180px,92%);margin:auto}header,article{background:white;border:1px solid #dfe7e3}nav,strong,.row,.controls,#tabs,#mix,.legend{display:flex;align-items:center;gap:18px}nav,.row,.legend{justify-content:space-between}nav{height:74px}strong{gap:0;font-size:22px;letter-spacing:-1px}strong svg{margin-right:10px}span,a:hover,a.active{color:#107751}a{text-decoration:none;color:#546660;font-weight:600}#tabs{height:100%;gap:32px}#tabs a{height:100%;display:grid;align-items:center;border-bottom:3px solid transparent;padding-top:3px}#tabs a.active{border-color:#13835c}
+button,select,input{background:white;font:inherit;color:inherit;border:1px solid #dae3de;padding:10px 13px;border-radius:9px;cursor:pointer;accent-color:#147b54}.primary{background:#107751;color:white;font-weight:600;border:none;padding:12px 19px}button:hover{filter:brightness(.94)}h1,h2{letter-spacing:-.6px;margin:0}h1{font-size:30px;margin-bottom:5px}h2{font-size:18px}main>.row{margin:30px 0 23px}#sub,#date,small,footer,p,th{color:#687972}small,#date{font-size:13px}#date{margin-top:6px}
+article,dialog{padding:22px;border-radius:16px;box-shadow:0 2px 4px #122b2104}#cards,.charts,.fields{display:grid;gap:18px;margin-bottom:18px}#cards{grid-template-columns:repeat(4,1fr)}#cards article{font-weight:600;color:#50635c;padding:19px}#cards b{display:block;font-size:30px;letter-spacing:-1px;color:#172d26;margin:8px 0 5px}#cards small{font-weight:400}em{font-style:normal;font-size:16px;letter-spacing:0}#cards svg{float:right;padding:9px;border-radius:12px;width:40px;height:40px}.charts{grid-template-columns:1.35fr 1fr}.charts article{min-width:0}.charts .row{height:32px}#units,#close{padding:5px 9px;font-size:13px}#line,#mix{height:235px;margin-top:12px}#mix{gap:6%;justify-content:center}#mix svg{width:43%;max-height:225px}#legend{flex:1}.legend{font-size:13px;gap:5px;padding:8px 0;white-space:nowrap}.legend:hover{background:#f1f7f4}i{display:inline-block;border-radius:4px;width:10px;height:10px;margin-right:6px;background:#becfc9}.green{background:#169b70}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;margin-top:20px;text-align:left;white-space:nowrap}td,th{padding:13px;border-bottom:1px solid #edf1ef}th{font-size:13px;background:#f6f9f7}td:first-child{font-weight:600}td span{background:#e4f7ec;padding:5px 10px;border-radius:7px;font-weight:700}.bar{height:7px;background:#becfc9;border-radius:5px;display:inline-block;margin-right:9px}td div{font-size:12px}td .green{background:#169b70}footer{text-align:center;padding:24px;font-size:13px}#workflow{line-height:1.7;max-width:830px}h3{margin-bottom:4px}dialog{border:none;width:min(460px,95%);color:inherit}dialog::backdrop{background:#102a2266}.fields{grid-template-columns:1fr 1fr}.fields input[type=number],.fields select{width:100%;margin-top:6px}#error{color:#a33220}[hidden]{display:none!important}
+@media(max-width:1050px){.charts{grid-template-columns:1fr}#cards{grid-template-columns:1fr 1fr}#tabs{gap:14px}#legend{max-width:330px}}
+@media(max-width:760px){nav,.row,.controls{flex-wrap:wrap}nav{height:auto;padding-top:12px}#tabs{order:3;height:42px;width:100%;justify-content:space-between;font-size:13px}article,#cards article{padding:14px}#cards{gap:9px}#cards svg{float:none;display:block;margin-bottom:8px}#cards b{font-size:23px}#cards article{font-size:13px}h1{font-size:24px}#mix{gap:3%}#mix svg{width:38%}.legend{font-size:12px}.controls{gap:9px}main>.row{margin:18px 0}.primary{padding:10px}strong{font-size:19px}}
+
+</style>
+<header><nav><strong><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#117750"/><path fill="white" d="M6 18h24q-2 10-12 10T6 18M17 16Q9 16 10 9q7 0 7 7M18 16Q17 6 27 6q0 10-9 10"/></svg>Canteen<span>Wise</span></strong>
+<div id="tabs"><a href="#overview">Overview</a><a href="#forecast">Forecast</a><a href="#logs">Waste logs</a><a href="#workflow">How it works</a></div>
+<button class="primary" id="open">＋ &nbsp; Log waste</button></nav></header>
+<main>
+<div class="row"><div><h1 id="heading"></h1><div id="sub"></div></div>
+<select id="days" aria-label="Reporting period"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="60">Last 60 days</option></select></div>
+<section id="overview">
+<div id="cards"></div>
+<div class="charts">
+<article><div class="row"><h2>Daily food waste</h2><small id="point"></small></div><div id="line"></div></article>
+<article><div class="row"><h2>Waste by dish</h2><button id="units">kg ⇄ %</button></div><div id="mix"></div></article>
+</div></section>
+<article id="forecast"><div class="row"><div><h2>Meal demand forecast</h2><div id="date"></div></div>
+<div class="controls"><label><input id="exam" type="checkbox"> Exam week</label><label><input id="holiday" type="checkbox"> Holiday</label>
+<select id="slot" aria-label="Forecast slot"><option>All meals</option><option>Breakfast</option><option>Lunch</option><option>Snacks</option></select></div></div>
+<div class="scroll"><table><thead><tr><th>Dish</th><th>Meal slot</th><th><i></i>Last prepared &nbsp; <i class="green"></i>Predicted demand</th><th>Prepare</th><th>Expected waste</th></tr></thead><tbody id="plan"></tbody></table></div></article>
+<article id="logs"><div class="row"><h2>Recorded batches</h2><a href="/logs.csv" download="canteen_logs.csv">Download full CSV ↓</a></div><div class="scroll"><table><thead><tr><th>Date</th><th>Dish</th><th>Slot</th><th>Prepared</th><th>Served</th><th>Waste</th><th>Bin fill</th></tr></thead><tbody id="entries"></tbody></table></div></article>
+<article id="workflow"><h2>Input → Processing → Output</h2>
+<h3>1 · Measure each batch</h3>Kitchen staff record prepared portions and sales from the till. A simulated scale measures discarded leftovers and a fill sensor reports bin capacity used. The college calendar supplies exam and holiday flags.
+<h3>2 · Learn demand patterns</h3>The dashboard sums daily and dish waste. Waste % counts unserved portions divided by prepared portions. The weight ratio measures kilograms discarded per prepared portion. The model averages up to 28 recorded days per dish and slot after adjusting for calendar effects, then applies tomorrow’s calendar.
+<h3>3 · Plan the next service</h3>Prepare predicted sales plus a 5% buffer. Expected waste uses the historical weight of an unserved portion. At 80% fill, arrange collection. Review the highest-waste dish before changing the menu.
+<h3>Environmental benefits</h3>Smaller batches can reduce discarded food, conserve cooking water, save cooking energy and limit methane from landfill disposal.
+<h3>What the estimates mean</h3>We compare actual unserved portions with preparing 15% extra over sales. Each saved portion uses a nominal dish weight and an illustrative 2.5 kg CO₂e per kg of food. Negative savings mean extra waste. These are scenarios, not measured emissions.</article>
+<footer>CanteenWise &nbsp; · &nbsp; EVS prototype &nbsp; · &nbsp; Synthetic data · Changes stay in this tab</footer></main>
+<dialog><form><div class="row"><h2>Log waste / IoT reading</h2><button type="button" id="close" aria-label="Close">×</button></div>
+<p>Demo mode · Changes stay in this tab today. Its counts will be added to existing totals.</p>
+<div class="fields"><label>Meal slot<select name="meal_slot" id="meal"><option>Breakfast</option><option>Lunch</option><option>Snacks</option></select></label>
+<label>Dish<select id="dish" name="dish_name"></select></label>
+<label>Prepared portions<input name="prepared_portions" type="number" min="1" required></label>
+<label>Served portions<input name="served_portions" type="number" min="0" required></label>
+<label>Waste (kg)<input name="leftover_waste_kg" type="number" min="0" step=".01" required></label>
+<label>Bin fill (%)<input name="bin_fill_pct" type="number" min="0" max="100" required></label>
+<label><input name="is_exam_week" value="1" type="checkbox"> Exam week</label><label><input name="is_holiday" value="1" type="checkbox"> Holiday</label></div>
+<p id="error" role="alert"></p><button class="primary">Save reading</button></form></dialog>
+<script>const csv="date,day_of_week,meal_slot,dish_name,is_exam_week,is_holiday,prepared_portions,served_portions,leftover_waste_kg,bin_fill_pct\n2026-10-17,Saturday,Breakfast,Masala Dosa,0,0,119,100,3.53,11\n2026-10-17,Saturday,Breakfast,Idli,0,0,76,74,0.24,11\n2026-10-17,Saturday,Lunch,Meals Thali,0,0,153,135,6.96,32\n2026-10-17,Saturday,Lunch,Fried Rice,0,0,108,92,4.59,46\n2026-10-17,Saturday,Snacks,Veg Puff,0,0,90,87,0.27,47\n2026-10-17,Saturday,Snacks,Samosa,0,0,132,116,1.64,52\n2026-10-18,Sunday,Breakfast,Masala Dosa,0,0,76,71,0.9,3\n2026-10-18,Sunday,Breakfast,Idli,0,0,49,42,0.94,6\n2026-10-18,Sunday,Lunch,Meals Thali,0,0,97,89,3.1,15\n2026-10-18,Sunday,Lunch,Fried Rice,0,0,69,59,2.75,23\n2026-10-18,Sunday,Snacks,Veg Puff,0,0,57,50,0.54,25\n2026-10-18,Sunday,Snacks,Samosa,0,0,84,84,0.0,25\n2026-10-19,Monday,Breakfast,Masala Dosa,0,0,176,163,2.48,7\n2026-10-19,Monday,Breakfast,Idli,0,0,113,108,0.62,9\n2026-10-19,Monday,Lunch,Meals Thali,0,0,225,198,9.93,39\n2026-10-19,Monday,Lunch,Fried Rice,0,0,159,147,3.01,48\n2026-10-19,Monday,Snacks,Veg Puff,0,0,133,113,1.62,53\n2026-10-19,Monday,Snacks,Samosa,0,0,195,180,1.42,57\n2026-10-20,Tuesday,Breakfast,Masala Dosa,0,0,169,150,3.49,10\n2026-10-20,Tuesday,Breakfast,Idli,0,0,109,98,1.41,15\n2026-10-20,Tuesday,Lunch,Meals Thali,0,0,217,185,12.19,51\n2026-10-20,Tuesday,Lunch,Fried Rice,0,0,153,126,7.79,75\n2026-10-20,Tuesday,Snacks,Veg Puff,0,0,128,114,1.19,78\n2026-10-20,Tuesday,Snacks,Samosa,0,0,187,167,1.77,84\n2026-10-21,Wednesday,Breakfast,Masala Dosa,0,0,175,151,4.15,12\n2026-10-21,Wednesday,Breakfast,Idli,0,0,112,101,1.46,17\n2026-10-21,Wednesday,Lunch,Meals Thali,0,0,225,202,8.46,42\n2026-10-21,Wednesday,Lunch,Fried Rice,0,0,158,149,2.59,50\n2026-10-21,Wednesday,Snacks,Veg Puff,0,0,132,107,2.15,56\n2026-10-21,Wednesday,Snacks,Samosa,0,0,194,153,3.53,67\n2026-10-22,Thursday,Breakfast,Masala Dosa,0,0,158,134,4.75,14\n2026-10-22,Thursday,Breakfast,Idli,0,0,101,93,1.08,17\n2026-10-22,Thursday,Lunch,Meals Thali,0,0,203,195,3.04,27\n2026-10-22,Thursday,Lunch,Fried Rice,0,0,143,132,3.05,36\n2026-10-22,Thursday,Snacks,Veg Puff,0,0,119,112,0.58,38\n2026-10-22,Thursday,Snacks,Samosa,0,0,175,148,2.78,46\n2026-10-23,Friday,Breakfast,Masala Dosa,0,0,159,150,1.5,4\n2026-10-23,Friday,Breakfast,Idli,0,0,102,83,2.37,12\n2026-10-23,Friday,Lunch,Meals Thali,0,0,205,187,7.05,33\n2026-10-23,Friday,Lunch,Fried Rice,0,0,144,130,3.93,45\n2026-10-23,Friday,Snacks,Veg Puff,0,0,121,103,1.44,49\n2026-10-23,Friday,Snacks,Samosa,0,0,177,166,1.06,52\n2026-10-24,Saturday,Breakfast,Masala Dosa,0,0,121,97,4.4,13\n2026-10-24,Saturday,Breakfast,Idli,0,0,78,72,0.77,16\n2026-10-24,Saturday,Lunch,Meals Thali,0,0,155,134,9.0,43\n2026-10-24,Saturday,Lunch,Fried Rice,0,0,109,96,3.56,53\n2026-10-24,Saturday,Snacks,Veg Puff,0,0,91,78,1.01,56\n2026-10-24,Saturday,Snacks,Samosa,0,0,134,118,1.56,61\n2026-10-25,Sunday,Breakfast,Masala Dosa,0,0,80,69,2.11,6\n2026-10-25,Sunday,Breakfast,Idli,0,0,52,48,0.49,8\n2026-10-25,Sunday,Lunch,Meals Thali,0,0,103,84,8.06,32\n2026-10-25,Sunday,Lunch,Fried Rice,0,0,73,68,1.41,36\n2026-10-25,Sunday,Snacks,Veg Puff,0,0,61,50,1.03,39\n2026-10-25,Sunday,Snacks,Samosa,0,0,89,73,1.41,44\n2026-10-26,Monday,Breakfast,Masala Dosa,0,0,176,162,2.28,7\n2026-10-26,Monday,Breakfast,Idli,0,0,113,104,1.1,10\n2026-10-26,Monday,Lunch,Meals Thali,0,0,226,196,11.31,44\n2026-10-26,Monday,Lunch,Fried Rice,0,0,159,149,2.64,52\n2026-10-26,Monday,Snacks,Veg Puff,0,0,133,108,2.3,59\n2026-10-26,Monday,Snacks,Samosa,0,0,195,169,2.67,67\n2026-10-27,Tuesday,Breakfast,Masala Dosa,0,1,48,41,1.21,4\n2026-10-27,Tuesday,Breakfast,Idli,0,1,31,28,0.36,5\n2026-10-27,Tuesday,Lunch,Meals Thali,0,1,61,58,1.27,9\n2026-10-27,Tuesday,Lunch,Fried Rice,0,1,43,41,0.53,10\n2026-10-27,Tuesday,Snacks,Veg Puff,0,1,36,36,0.0,10\n2026-10-27,Tuesday,Snacks,Samosa,0,1,53,45,0.72,12\n2026-10-28,Wednesday,Breakfast,Masala Dosa,0,0,175,141,6.02,18\n2026-10-28,Wednesday,Breakfast,Idli,0,0,112,94,2.6,26\n2026-10-28,Wednesday,Lunch,Meals Thali,0,0,224,200,9.45,54\n2026-10-28,Wednesday,Lunch,Fried Rice,0,0,158,132,6.57,74\n2026-10-28,Wednesday,Snacks,Veg Puff,0,0,132,106,2.18,80\n2026-10-28,Wednesday,Snacks,Samosa,0,0,194,171,2.27,87\n2026-10-29,Thursday,Breakfast,Masala Dosa,0,0,159,136,4.03,12\n2026-10-29,Thursday,Breakfast,Idli,0,0,102,102,0.0,12\n2026-10-29,Thursday,Lunch,Meals Thali,0,0,205,205,0.0,12\n2026-10-29,Thursday,Lunch,Fried Rice,0,0,144,133,3.18,22\n2026-10-29,Thursday,Snacks,Veg Puff,0,0,121,104,1.37,26\n2026-10-29,Thursday,Snacks,Samosa,0,0,177,153,2.15,32\n2026-10-30,Friday,Breakfast,Masala Dosa,0,0,147,147,0.0,0\n2026-10-30,Friday,Breakfast,Idli,0,0,94,88,0.79,2\n2026-10-30,Friday,Lunch,Meals Thali,0,0,189,164,9.28,30\n2026-10-30,Friday,Lunch,Fried Rice,0,0,133,113,5.72,47\n2026-10-30,Friday,Snacks,Veg Puff,0,0,111,97,1.15,51\n2026-10-30,Friday,Snacks,Samosa,0,0,163,163,0.0,51\n2026-10-31,Saturday,Breakfast,Masala Dosa,0,0,122,99,4.12,12\n2026-10-31,Saturday,Breakfast,Idli,0,0,78,74,0.55,14\n2026-10-31,Saturday,Lunch,Meals Thali,0,0,156,147,3.53,25\n2026-10-31,Saturday,Lunch,Fried Rice,0,0,110,95,4.35,38\n2026-10-31,Saturday,Snacks,Veg Puff,0,0,92,83,0.71,40\n2026-10-31,Saturday,Snacks,Samosa,0,0,135,126,0.82,42\n2026-11-01,Sunday,Breakfast,Masala Dosa,0,0,75,74,0.19,1\n2026-11-01,Sunday,Breakfast,Idli,0,0,48,42,0.8,3\n2026-11-01,Sunday,Lunch,Meals Thali,0,0,96,87,3.47,13\n2026-11-01,Sunday,Lunch,Fried Rice,0,0,68,68,0.0,13\n2026-11-01,Sunday,Snacks,Veg Puff,0,0,57,57,0.0,13\n2026-11-01,Sunday,Snacks,Samosa,0,0,83,78,0.47,15\n2026-11-02,Monday,Breakfast,Masala Dosa,0,0,175,147,4.75,14\n2026-11-02,Monday,Breakfast,Idli,0,0,113,100,1.72,19\n2026-11-02,Monday,Lunch,Meals Thali,0,0,225,217,2.86,28\n2026-11-02,Monday,Lunch,Fried Rice,0,0,159,142,4.81,42\n2026-11-02,Monday,Snacks,Veg Puff,0,0,133,127,0.48,44\n2026-11-02,Monday,Snacks,Samosa,0,0,194,172,2.1,50\n2026-11-03,Tuesday,Breakfast,Masala Dosa,0,0,172,145,4.72,14\n2026-11-03,Tuesday,Breakfast,Idli,0,0,110,91,2.64,22\n2026-11-03,Tuesday,Lunch,Meals Thali,0,0,220,191,12.45,59\n2026-11-03,Tuesday,Lunch,Fried Rice,0,0,155,141,3.64,70\n2026-11-03,Tuesday,Snacks,Veg Puff,0,0,130,121,0.79,73\n2026-11-03,Tuesday,Snacks,Samosa,0,0,190,179,1.0,76\n2026-11-04,Wednesday,Breakfast,Masala Dosa,0,0,166,164,0.37,1\n2026-11-04,Wednesday,Breakfast,Idli,0,0,107,91,2.14,8\n2026-11-04,Wednesday,Lunch,Meals Thali,0,0,214,186,11.11,41\n2026-11-04,Wednesday,Lunch,Fried Rice,0,0,151,144,1.81,46\n2026-11-04,Wednesday,Snacks,Veg Puff,0,0,126,124,0.19,47\n2026-11-04,Wednesday,Snacks,Samosa,0,0,184,160,2.13,53\n2026-11-05,Thursday,Breakfast,Masala Dosa,0,0,169,136,5.81,17\n2026-11-05,Thursday,Breakfast,Idli,0,0,109,85,3.15,27\n2026-11-05,Thursday,Lunch,Meals Thali,0,0,217,184,12.29,64\n2026-11-05,Thursday,Lunch,Fried Rice,0,0,153,122,8.02,88\n2026-11-05,Thursday,Snacks,Veg Puff,0,0,128,114,1.2,91\n2026-11-05,Thursday,Snacks,Samosa,0,0,188,169,1.66,96\n2026-11-06,Friday,Breakfast,Masala Dosa,0,0,157,141,2.68,8\n2026-11-06,Friday,Breakfast,Idli,0,0,101,84,2.41,15\n2026-11-06,Friday,Lunch,Meals Thali,0,0,202,172,11.62,50\n2026-11-06,Friday,Lunch,Fried Rice,0,0,142,130,3.07,59\n2026-11-06,Friday,Snacks,Veg Puff,0,0,119,102,1.41,64\n2026-11-06,Friday,Snacks,Samosa,0,0,174,149,2.23,70\n2026-11-07,Saturday,Breakfast,Masala Dosa,0,0,119,99,3.24,10\n2026-11-07,Saturday,Breakfast,Idli,0,0,77,72,0.73,12\n2026-11-07,Saturday,Lunch,Meals Thali,0,0,153,142,4.82,26\n2026-11-07,Saturday,Lunch,Fried Rice,0,0,108,100,2.22,33\n2026-11-07,Saturday,Snacks,Veg Puff,0,0,90,85,0.38,34\n2026-11-07,Saturday,Snacks,Samosa,0,0,132,108,2.15,41\n2026-11-08,Sunday,Breakfast,Masala Dosa,0,0,80,71,1.79,5\n2026-11-08,Sunday,Breakfast,Idli,0,0,51,47,0.53,7\n2026-11-08,Sunday,Lunch,Meals Thali,0,0,102,83,8.14,31\n2026-11-08,Sunday,Lunch,Fried Rice,0,0,72,59,3.6,42\n2026-11-08,Sunday,Snacks,Veg Puff,0,0,60,58,0.18,43\n2026-11-08,Sunday,Snacks,Samosa,0,0,88,72,1.47,47\n2026-11-09,Monday,Breakfast,Masala Dosa,0,0,170,151,3.23,10\n2026-11-09,Monday,Breakfast,Idli,0,0,109,108,0.13,10\n2026-11-09,Monday,Lunch,Meals Thali,0,0,218,198,7.5,33\n2026-11-09,Monday,Lunch,Fried Rice,0,0,154,142,2.92,41\n2026-11-09,Monday,Snacks,Veg Puff,0,0,129,111,1.69,46\n2026-11-09,Monday,Snacks,Samosa,0,0,188,160,2.77,55\n2026-11-10,Tuesday,Breakfast,Masala Dosa,0,0,167,151,2.66,8\n2026-11-10,Tuesday,Breakfast,Idli,0,0,107,88,2.68,16\n2026-11-10,Tuesday,Lunch,Meals Thali,0,0,215,179,14.16,59\n2026-11-10,Tuesday,Lunch,Fried Rice,0,0,152,137,3.94,70\n2026-11-10,Tuesday,Snacks,Veg Puff,0,0,127,108,1.62,75\n2026-11-10,Tuesday,Snacks,Samosa,0,0,185,162,2.13,82\n2026-11-11,Wednesday,Breakfast,Masala Dosa,0,0,167,146,3.83,11\n2026-11-11,Wednesday,Breakfast,Idli,0,0,107,100,0.92,14\n2026-11-11,Wednesday,Lunch,Meals Thali,0,0,215,194,8.98,41\n2026-11-11,Wednesday,Lunch,Fried Rice,0,0,152,141,3.06,50\n2026-11-11,Wednesday,Snacks,Veg Puff,0,0,127,123,0.36,51\n2026-11-11,Wednesday,Snacks,Samosa,0,0,186,157,2.58,59\n2026-11-12,Thursday,Breakfast,Masala Dosa,0,0,162,146,2.73,8\n2026-11-12,Thursday,Breakfast,Idli,0,0,104,101,0.43,9\n2026-11-12,Thursday,Lunch,Meals Thali,0,0,208,204,1.43,14\n2026-11-12,Thursday,Lunch,Fried Rice,0,0,146,138,2.0,20\n2026-11-12,Thursday,Snacks,Veg Puff,0,0,122,110,1.02,23\n2026-11-12,Thursday,Snacks,Samosa,0,0,179,164,1.56,28\n2026-11-13,Friday,Breakfast,Masala Dosa,1,0,123,111,2.16,6\n2026-11-13,Friday,Breakfast,Idli,1,0,79,74,0.71,9\n2026-11-13,Friday,Lunch,Meals Thali,1,0,158,146,4.54,22\n2026-11-13,Friday,Lunch,Fried Rice,1,0,111,97,3.63,33\n2026-11-13,Friday,Snacks,Veg Puff,1,0,93,86,0.64,35\n2026-11-13,Friday,Snacks,Samosa,1,0,136,128,0.72,37\n2026-11-14,Saturday,Breakfast,Masala Dosa,1,0,91,81,1.68,5\n2026-11-14,Saturday,Breakfast,Idli,1,0,58,56,0.25,6\n2026-11-14,Saturday,Lunch,Meals Thali,1,0,117,102,6.2,24\n2026-11-14,Saturday,Lunch,Fried Rice,1,0,82,79,0.82,27\n2026-11-14,Saturday,Snacks,Veg Puff,1,0,69,57,1.06,30\n2026-11-14,Saturday,Snacks,Samosa,1,0,101,96,0.5,32\n2026-11-15,Sunday,Breakfast,Masala Dosa,1,0,62,58,0.76,2\n2026-11-15,Sunday,Breakfast,Idli,1,0,40,32,1.01,5\n2026-11-15,Sunday,Lunch,Meals Thali,1,0,79,64,5.9,23\n2026-11-15,Sunday,Lunch,Fried Rice,1,0,56,49,1.8,28\n2026-11-15,Sunday,Snacks,Veg Puff,1,0,47,46,0.08,29\n2026-11-15,Sunday,Snacks,Samosa,1,0,69,58,1.07,32\n2026-11-16,Monday,Breakfast,Masala Dosa,1,0,135,131,0.75,2\n2026-11-16,Monday,Breakfast,Idli,1,0,86,76,1.3,6\n2026-11-16,Monday,Lunch,Meals Thali,1,0,173,151,8.55,32\n2026-11-16,Monday,Lunch,Fried Rice,1,0,122,109,3.81,43\n2026-11-16,Monday,Snacks,Veg Puff,1,0,102,92,0.83,46\n2026-11-16,Monday,Snacks,Samosa,1,0,149,147,0.2,46\n2026-11-17,Tuesday,Breakfast,Masala Dosa,1,0,127,111,2.75,8\n2026-11-17,Tuesday,Breakfast,Idli,1,0,81,71,1.26,12\n2026-11-17,Tuesday,Lunch,Meals Thali,1,0,163,157,2.61,20\n2026-11-17,Tuesday,Lunch,Fried Rice,1,0,115,100,4.05,32\n2026-11-17,Tuesday,Snacks,Veg Puff,1,0,96,92,0.37,33\n2026-11-17,Tuesday,Snacks,Samosa,1,0,140,117,2.09,39\n2026-11-18,Wednesday,Breakfast,Masala Dosa,1,0,126,116,1.84,6\n2026-11-18,Wednesday,Breakfast,Idli,1,0,81,76,0.66,8\n2026-11-18,Wednesday,Lunch,Meals Thali,1,0,162,147,6.08,26\n2026-11-18,Wednesday,Lunch,Fried Rice,1,0,114,101,3.65,37\n2026-11-18,Wednesday,Snacks,Veg Puff,1,0,95,95,0.0,37\n2026-11-18,Wednesday,Snacks,Samosa,1,0,140,134,0.52,38\n2026-11-19,Thursday,Breakfast,Masala Dosa,1,0,125,123,0.37,1\n2026-11-19,Thursday,Breakfast,Idli,1,0,80,71,1.26,5\n2026-11-19,Thursday,Lunch,Meals Thali,1,0,161,150,4.4,18\n2026-11-19,Thursday,Lunch,Fried Rice,1,0,113,96,4.33,31\n2026-11-19,Thursday,Snacks,Veg Puff,1,0,95,82,1.14,35\n2026-11-19,Thursday,Snacks,Samosa,1,0,139,122,1.5,39\n2026-11-20,Friday,Breakfast,Masala Dosa,0,0,151,145,1.12,3\n2026-11-20,Friday,Breakfast,Idli,0,0,97,92,0.67,5\n2026-11-20,Friday,Lunch,Meals Thali,0,0,194,169,8.99,32\n2026-11-20,Friday,Lunch,Fried Rice,0,0,137,119,5.09,48\n2026-11-20,Friday,Snacks,Veg Puff,0,0,115,107,0.75,50\n2026-11-20,Friday,Snacks,Samosa,0,0,168,164,0.39,51\n2026-11-21,Saturday,Breakfast,Masala Dosa,0,0,115,100,2.94,9\n2026-11-21,Saturday,Breakfast,Idli,0,0,74,73,0.14,9\n2026-11-21,Saturday,Lunch,Meals Thali,0,0,148,146,0.81,12\n2026-11-21,Saturday,Lunch,Fried Rice,0,0,104,102,0.56,13\n2026-11-21,Saturday,Snacks,Veg Puff,0,0,87,86,0.08,14\n2026-11-21,Saturday,Snacks,Samosa,0,0,127,111,1.59,18\n2026-11-22,Sunday,Breakfast,Masala Dosa,0,0,80,77,0.56,2\n2026-11-22,Sunday,Breakfast,Idli,0,0,51,44,0.99,5\n2026-11-22,Sunday,Lunch,Meals Thali,0,0,103,95,3.21,14\n2026-11-22,Sunday,Lunch,Fried Rice,0,0,72,63,2.56,22\n2026-11-22,Sunday,Snacks,Veg Puff,0,0,61,55,0.53,24\n2026-11-22,Sunday,Snacks,Samosa,0,0,89,75,1.39,28\n2026-11-23,Monday,Breakfast,Masala Dosa,0,0,181,160,4.0,12\n2026-11-23,Monday,Breakfast,Idli,0,0,116,103,1.58,17\n2026-11-23,Monday,Lunch,Meals Thali,0,0,232,207,9.35,45\n2026-11-23,Monday,Lunch,Fried Rice,0,0,164,146,5.11,60\n2026-11-23,Monday,Snacks,Veg Puff,0,0,137,127,0.77,62\n2026-11-23,Monday,Snacks,Samosa,0,0,201,177,2.37,70\n2026-11-24,Tuesday,Breakfast,Masala Dosa,0,0,158,145,2.17,7\n2026-11-24,Tuesday,Breakfast,Idli,0,0,102,95,1.0,10\n2026-11-24,Tuesday,Lunch,Meals Thali,0,0,203,177,9.4,38\n2026-11-24,Tuesday,Lunch,Fried Rice,0,0,143,129,4.1,50\n2026-11-24,Tuesday,Snacks,Veg Puff,0,0,120,118,0.18,51\n2026-11-24,Tuesday,Snacks,Samosa,0,0,175,169,0.56,52\n2026-11-25,Wednesday,Breakfast,Masala Dosa,0,0,166,165,0.18,1\n2026-11-25,Wednesday,Breakfast,Idli,0,0,107,98,1.25,4\n2026-11-25,Wednesday,Lunch,Meals Thali,0,0,213,203,4.12,17\n2026-11-25,Wednesday,Lunch,Fried Rice,0,0,151,128,6.72,37\n2026-11-25,Wednesday,Snacks,Veg Puff,0,0,126,118,0.69,39\n2026-11-25,Wednesday,Snacks,Samosa,0,0,184,170,1.46,43\n2026-11-26,Thursday,Breakfast,Masala Dosa,0,0,158,153,0.9,3\n2026-11-26,Thursday,Breakfast,Idli,0,0,101,93,1.03,6\n2026-11-26,Thursday,Lunch,Meals Thali,0,0,203,188,5.71,23\n2026-11-26,Thursday,Lunch,Fried Rice,0,0,143,137,1.57,28\n2026-11-26,Thursday,Snacks,Veg Puff,0,0,120,120,0.0,28\n2026-11-26,Thursday,Snacks,Samosa,0,0,175,163,1.18,31\n2026-11-27,Friday,Breakfast,Masala Dosa,0,1,48,40,1.45,4\n2026-11-27,Friday,Breakfast,Idli,0,1,31,28,0.42,6\n2026-11-27,Friday,Lunch,Meals Thali,0,1,61,55,2.31,13\n2026-11-27,Friday,Lunch,Fried Rice,0,1,43,39,1.16,16\n2026-11-27,Friday,Snacks,Veg Puff,0,1,36,32,0.36,17\n2026-11-27,Friday,Snacks,Samosa,0,1,53,44,0.78,19\n2026-11-28,Saturday,Breakfast,Masala Dosa,0,0,119,99,3.83,11\n2026-11-28,Saturday,Breakfast,Idli,0,0,76,72,0.49,13\n2026-11-28,Saturday,Lunch,Meals Thali,0,0,153,126,11.75,48\n2026-11-28,Saturday,Lunch,Fried Rice,0,0,108,94,3.81,60\n2026-11-28,Saturday,Snacks,Veg Puff,0,0,90,75,1.25,63\n2026-11-28,Saturday,Snacks,Samosa,0,0,132,126,0.51,65\n2026-11-29,Sunday,Breakfast,Masala Dosa,0,0,81,70,2.12,6\n2026-11-29,Sunday,Breakfast,Idli,0,0,52,42,1.22,10\n2026-11-29,Sunday,Lunch,Meals Thali,0,0,105,98,3.01,19\n2026-11-29,Sunday,Lunch,Fried Rice,0,0,74,69,1.32,23\n2026-11-29,Sunday,Snacks,Veg Puff,0,0,62,58,0.34,24\n2026-11-29,Sunday,Snacks,Samosa,0,0,90,72,1.6,29\n2026-11-30,Monday,Breakfast,Masala Dosa,0,0,172,147,4.93,15\n2026-11-30,Monday,Breakfast,Idli,0,0,110,96,1.79,20\n2026-11-30,Monday,Lunch,Meals Thali,0,0,221,193,11.98,56\n2026-11-30,Monday,Lunch,Fried Rice,0,0,156,140,4.05,68\n2026-11-30,Monday,Snacks,Veg Puff,0,0,130,117,1.12,72\n2026-11-30,Monday,Snacks,Samosa,0,0,190,172,1.86,77\n2026-12-01,Tuesday,Breakfast,Masala Dosa,0,0,167,141,4.9,15\n2026-12-01,Tuesday,Breakfast,Idli,0,0,107,92,2.01,21\n2026-12-01,Tuesday,Lunch,Meals Thali,0,0,214,184,12.59,58\n2026-12-01,Tuesday,Lunch,Fried Rice,0,0,151,133,4.83,73\n2026-12-01,Tuesday,Snacks,Veg Puff,0,0,126,120,0.53,75\n2026-12-01,Tuesday,Snacks,Samosa,0,0,185,170,1.5,79\n2026-12-02,Wednesday,Breakfast,Masala Dosa,0,0,165,163,0.37,1\n2026-12-02,Wednesday,Breakfast,Idli,0,0,106,88,2.43,8\n2026-12-02,Wednesday,Lunch,Meals Thali,0,0,211,211,0.0,8\n2026-12-02,Wednesday,Lunch,Fried Rice,0,0,149,145,1.08,12\n2026-12-02,Wednesday,Snacks,Veg Puff,0,0,125,114,0.89,14\n2026-12-02,Wednesday,Snacks,Samosa,0,0,182,154,2.68,22\n2026-12-03,Thursday,Breakfast,Masala Dosa,0,0,157,155,0.33,1\n2026-12-03,Thursday,Breakfast,Idli,0,0,101,94,1.02,4\n2026-12-03,Thursday,Lunch,Meals Thali,0,0,202,174,12.27,41\n2026-12-03,Thursday,Lunch,Fried Rice,0,0,142,142,0.0,41\n2026-12-03,Thursday,Snacks,Veg Puff,0,0,119,112,0.58,43\n2026-12-03,Thursday,Snacks,Samosa,0,0,174,158,1.57,47\n2026-12-04,Friday,Breakfast,Masala Dosa,0,0,153,131,4.08,12\n2026-12-04,Friday,Breakfast,Idli,0,0,98,89,1.28,16\n2026-12-04,Friday,Lunch,Meals Thali,0,0,196,178,6.81,37\n2026-12-04,Friday,Lunch,Fried Rice,0,0,138,131,1.81,42\n2026-12-04,Friday,Snacks,Veg Puff,0,0,116,110,0.47,43\n2026-12-04,Friday,Snacks,Samosa,0,0,169,163,0.57,45\n2026-12-05,Saturday,Breakfast,Masala Dosa,0,0,119,113,1.16,3\n2026-12-05,Saturday,Breakfast,Idli,0,0,77,63,1.92,9\n2026-12-05,Saturday,Lunch,Meals Thali,0,0,153,124,12.18,46\n2026-12-05,Saturday,Lunch,Fried Rice,0,0,108,103,1.25,50\n2026-12-05,Saturday,Snacks,Veg Puff,0,0,90,81,0.72,52\n2026-12-05,Saturday,Snacks,Samosa,0,0,132,124,0.73,54\n2026-12-06,Sunday,Breakfast,Masala Dosa,0,0,77,75,0.37,1\n2026-12-06,Sunday,Breakfast,Idli,0,0,49,44,0.68,3\n2026-12-06,Sunday,Lunch,Meals Thali,0,0,99,89,3.95,15\n2026-12-06,Sunday,Lunch,Fried Rice,0,0,70,60,2.89,24\n2026-12-06,Sunday,Snacks,Veg Puff,0,0,58,53,0.4,25\n2026-12-06,Sunday,Snacks,Samosa,0,0,85,76,0.77,27\n2026-12-07,Monday,Breakfast,Masala Dosa,0,0,180,144,6.33,19\n2026-12-07,Monday,Breakfast,Idli,0,0,115,109,0.75,21\n2026-12-07,Monday,Lunch,Meals Thali,0,0,231,189,18.32,76\n2026-12-07,Monday,Lunch,Fried Rice,0,0,163,154,2.4,83\n2026-12-07,Monday,Snacks,Veg Puff,0,0,136,127,0.82,86\n2026-12-07,Monday,Snacks,Samosa,0,0,199,175,2.35,93\n2026-12-08,Tuesday,Breakfast,Masala Dosa,0,0,169,138,5.28,16\n2026-12-08,Tuesday,Breakfast,Idli,0,0,108,96,1.48,20\n2026-12-08,Tuesday,Lunch,Meals Thali,0,0,216,206,4.35,33\n2026-12-08,Tuesday,Lunch,Fried Rice,0,0,153,129,6.54,53\n2026-12-08,Tuesday,Snacks,Veg Puff,0,0,128,108,1.79,58\n2026-12-08,Tuesday,Snacks,Samosa,0,0,187,172,1.52,63\n2026-12-09,Wednesday,Breakfast,Masala Dosa,0,0,162,156,1.02,3\n2026-12-09,Wednesday,Breakfast,Idli,0,0,104,104,0.0,3\n2026-12-09,Wednesday,Lunch,Meals Thali,0,0,208,177,12.33,40\n2026-12-09,Wednesday,Lunch,Fried Rice,0,0,147,142,1.29,44\n2026-12-09,Wednesday,Snacks,Veg Puff,0,0,122,110,1.06,47\n2026-12-09,Wednesday,Snacks,Samosa,0,0,179,179,0.0,47\n2026-12-10,Thursday,Breakfast,Masala Dosa,0,0,163,154,1.77,5\n2026-12-10,Thursday,Breakfast,Idli,0,0,105,97,1.13,9\n2026-12-10,Thursday,Lunch,Meals Thali,0,0,209,200,3.94,21\n2026-12-10,Thursday,Lunch,Fried Rice,0,0,148,136,3.02,30\n2026-12-10,Thursday,Snacks,Veg Puff,0,0,123,104,1.74,35\n2026-12-10,Thursday,Snacks,Samosa,0,0,181,148,3.27,45\n2026-12-11,Friday,Breakfast,Masala Dosa,0,0,154,139,2.82,8\n2026-12-11,Friday,Breakfast,Idli,0,0,99,94,0.68,10\n2026-12-11,Friday,Lunch,Meals Thali,0,0,197,182,6.0,28\n2026-12-11,Friday,Lunch,Fried Rice,0,0,139,134,1.43,33\n2026-12-11,Friday,Snacks,Veg Puff,0,0,116,106,0.77,35\n2026-12-11,Friday,Snacks,Samosa,0,0,170,152,1.78,40\n2026-12-12,Saturday,Breakfast,Masala Dosa,0,0,114,104,1.84,6\n2026-12-12,Saturday,Breakfast,Idli,0,0,73,66,1.01,9\n2026-12-12,Saturday,Lunch,Meals Thali,0,0,146,126,7.34,31\n2026-12-12,Saturday,Lunch,Fried Rice,0,0,103,98,1.37,35\n2026-12-12,Saturday,Snacks,Veg Puff,0,0,86,86,0.0,35\n2026-12-12,Saturday,Snacks,Samosa,0,0,126,112,1.29,39\n2026-12-13,Sunday,Breakfast,Masala Dosa,0,0,79,74,0.99,3\n2026-12-13,Sunday,Breakfast,Idli,0,0,51,46,0.73,5\n2026-12-13,Sunday,Lunch,Meals Thali,0,0,101,92,3.61,16\n2026-12-13,Sunday,Lunch,Fried Rice,0,0,71,67,1.17,20\n2026-12-13,Sunday,Snacks,Veg Puff,0,0,60,53,0.66,21\n2026-12-13,Sunday,Snacks,Samosa,0,0,87,71,1.41,26\n2026-12-14,Monday,Breakfast,Masala Dosa,0,0,179,150,5.21,16\n2026-12-14,Monday,Breakfast,Idli,0,0,115,95,2.61,23\n2026-12-14,Monday,Lunch,Meals Thali,0,0,230,183,19.37,82\n2026-12-14,Monday,Lunch,Fried Rice,0,0,162,143,4.7,96\n2026-12-14,Monday,Snacks,Veg Puff,0,0,136,108,2.26,100\n2026-12-14,Monday,Snacks,Samosa,0,0,199,178,2.12,100\n2026-12-15,Tuesday,Breakfast,Masala Dosa,0,0,158,140,2.95,9\n2026-12-15,Tuesday,Breakfast,Idli,0,0,102,102,0.0,9\n2026-12-15,Tuesday,Lunch,Meals Thali,0,0,203,187,6.4,28\n2026-12-15,Tuesday,Lunch,Fried Rice,0,0,143,139,1.04,31\n2026-12-15,Tuesday,Snacks,Veg Puff,0,0,120,120,0.0,31\n2026-12-15,Tuesday,Snacks,Samosa,0,0,175,163,1.14,35\n"
+// Standalone mode for static hosting. Use a fresh 60-day calendar for each visitor.
+const masses = {'Masala Dosa':.19,Idli:.14,'Meals Thali':.42,'Fried Rice':.28,'Veg Puff':.09,Samosa:.10}
+const dayKey = d => d.toISOString().slice(0,10)
+const shift = (d,n) => dayKey(new Date(Date.parse(d)+86400000*n))
+const today = new Date().toLocaleDateString('sv-SE')
+const week = d => new Date(d).toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})
+const factor = (d,e,h)=>[.48,1.06,1,1.03,.99,.93,.72][new Date(d).getUTCDay()]*(e?.78:1)*(h?.30:1)
+const fields=csv.trim().split('\n')[0].trim().split(',')
+const rows=csv.trim().split('\n').slice(1).map((line,i)=>{
+ const values=line.trim().split(',')
+ const date=shift(today,Math.floor(i/6)-59)
+ const r=Object.fromEntries(fields.map((k,j)=>[k,j<4?values[j]:Number(values[j])]))
+ const scale=factor(date,0,0)/factor(r.date,0,0)
+ r.prepared_portions=Math.round(r.prepared_portions*scale)
+ r.served_portions=Math.round(r.served_portions*scale)
+ r.leftover_waste_kg=Number((r.leftover_waste_kg*scale).toFixed(2))
+ return {...r,date,day_of_week:week(date)}
+})
+const storageKey='canteenwise-demo-'+today
+let extra=[]
+try { extra=JSON.parse(sessionStorage.getItem(storageKey)||'[]') } catch {}
+rows.push(...extra)
+function calculate(days,exam,holiday){
+ const tomorrow=shift(today,1)
+ const daily=Object.fromEntries(Array.from({length:days},(_,i)=>[shift(today,i-days+1),0]))
+ const dishes=Object.fromEntries(Object.keys(masses).map(d=>[d,0]))
+ const logs=rows.filter(r=>r.date in daily)
+ let total=0, made=0, sold=0, saved=0, avoided_co2e=0
+ for(const r of logs){
+  daily[r.date]+=r.leftover_waste_kg
+  dishes[r.dish_name]+=r.leftover_waste_kg
+  total+=r.leftover_waste_kg
+  made+=r.prepared_portions
+  sold+=r.served_portions
+  const diff=Math.round(r.served_portions*.15)-r.prepared_portions+r.served_portions
+  saved+=diff
+  avoided_co2e+=diff*masses[r.dish_name]*2.5
+ }
+ const plan=Object.keys(masses).map(dish=>{
+  const samples=rows.filter(r=>r.dish_name===dish&&r.date>=shift(today,-27))
+  let prepared=0, base=0, waste=0, left=0
+  for(const r of samples){
+   if(r.date===today)prepared+=r.prepared_portions
+   base+=r.served_portions/factor(r.date,r.is_exam_week,r.is_holiday)
+   waste+=r.leftover_waste_kg
+   left+=r.prepared_portions-r.served_portions
+  }
+  const predicted=Math.round(base/28*factor(tomorrow,exam,holiday))
+  const recommended=Math.round(predicted*1.05)
+  return {dish,slot:samples[0].meal_slot,prepared,predicted,recommended,
+          expected_kg:(recommended-predicted)*(left?waste/left:masses[dish])}
+ })
+ return {daily,dishes,logs:logs.reverse(),plan,total,saved,avoided_co2e,tomorrow,
+         waste_ratio:total/made,waste_pct:100*(made-sold)/made,bin:rows.at(-1).bin_fill_pct}
+}
+async function demoRequest(path,options){
+ if(options){
+  const batch=JSON.parse(options.body)
+  if(batch.served_portions>batch.prepared_portions)return {ok:false,json:()=>({error:'Served portions cannot exceed prepared portions.'})}
+  const r={date:today,day_of_week:week(today),is_exam_week:0,is_holiday:0,...batch}
+  extra.push(r)
+  rows.push(r)
+  try{sessionStorage.setItem(storageKey,JSON.stringify(extra))}catch{}
+  return {ok:true}
+ }
+ const q=new URLSearchParams(path.split('?')[1])
+ return {ok:true,json:()=>calculate(+q.get('days'),+q.get('exam'),+q.get('holiday'))}
+}
+document.querySelector('[download]').onclick=e=>{
+ const text=[fields.join(','),...rows.map(r=>fields.map(k=>r[k]).join(','))].join('\n')
+ e.currentTarget.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}))
+}
+
+
+const $ = id => document.getElementById(id)
+const fmt = d => new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})
+const colors = ['#11865d','#57ba91','#f5b557','#7e91d7','#ea8768','#a0cc5c']
+const paths = ['M3 10h18c-2 12-16 12-18 0M8 6V3m4 3V2m4 4V3M8 21h8',
+'M5 19 19 5M8 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+'M4 17Q0 6 12 5L21 3Q23 23 6 19M3 22 16 10',
+'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7']
+let data, percent=false, request=0
+function overview(){
+ const d=data, dates=Object.keys(d.daily)
+ $('sub').textContent='Campus canteen  /  '+fmt(dates[0])+' – '+fmt(dates.at(-1))+' '+dates.at(-1).slice(0,4)
+ const cards=[
+ ['Total waste tracked',d.total.toFixed(1),'kg',(d.total/dates.length).toFixed(1)+' kg per day','#13835b','#def5e9'],
+ ['Avg waste %',d.waste_pct.toFixed(1)+'%','',d.waste_ratio.toFixed(3)+' kg / prepared portion','#cb761a','#fff1d9'],
+ ['Est. emissions avoided',d.avoided_co2e.toFixed(1),'kg CO₂e',d.saved+' portions saved (est.)','#5673ba','#eaf0ff'],
+ ['Bin alert status',d.bin>=80?'Collect now':'Normal','',d.bin+'% full · Alert at 80%',d.bin>=80?'#bf4530':'#14795a',d.bin>=80?'#ffebe0':'#def5e9']]
+ $('cards').innerHTML=cards.map(([title,value,unit,note,c,bg],i)=>`<article><svg style="background:${bg}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>${title}<b style="color:${i===3?c:''}">${value} <em>${unit}</em></b><small>${note}</small></article>`).join('')
+ line(); donut()
+}
+function line(){
+ const el=$('line'), w=el.clientWidth
+ if(!w)return
+ const v=Object.values(data.daily), dates=Object.keys(data.daily)
+ const max=Math.max(4,Math.ceil(Math.max(...v)/4)*4), step=(w-68)/(v.length-1)
+ const pts=v.map((n,i)=>[36+i*step,204-185*n/max])
+ let path='M'+pts[0]
+ pts.slice(1).forEach(([x,y],i)=>path+=' C'+[x-step*.55,pts[i][1],x-step*.45,y,x,y])
+ const show=i=>$('point').textContent=fmt(dates[i])+' · '+v[i].toFixed(2)+' kg'
+ show(v.length-1)
+ el.innerHTML=`<svg width="100%" height="235" font-size="11" fill="#687972">
+ <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#3cc98f" stop-opacity=".35"/><stop offset="1" stop-color="#3cc98f" stop-opacity=".03"/></linearGradient></defs>
+ ${[0,1,2,3,4].map(i=>`<g transform="translate(0 ${204-i*46.25})"><text y="4">${max*i/4}</text><path d="M30 0H${w-20}" stroke="#dae5df" stroke-dasharray="4 4"/></g>`).join('')}
+ <path d="${path} V204 H36 Z" fill="url(#fade)"/><path d="${path}" fill="none" stroke="#108759" stroke-width="2.7"/>
+ ${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${v.length>14?2:4}" fill="white" stroke="#108759" stroke-width="2"/>${i%Math.ceil(v.length/Math.floor(w/65))?'':`<text x="${x}" y="228" text-anchor="middle">${fmt(dates[i])}</text>`}`).join('')}</svg>`
+ el.onpointermove=e=>show(Math.max(0,Math.min(v.length-1,Math.round((e.clientX-el.getBoundingClientRect().left-36)/step))))
+}
+function donut(){
+ const pairs=Object.entries(data.dishes).sort((a,b)=>b[1]-a[1])
+ let offset=0
+ const arcs=pairs.map(([dish,n],i)=>{
+ const size=n*100/(data.total||1)
+ const arc=`<circle cx="100" cy="100" r="80" fill="none" stroke="${colors[i]}" stroke-width="28" pathLength="100" stroke-dasharray="${Math.max(0,size-.5)} 100" stroke-dashoffset="${-offset}" transform="rotate(-90 100 100)"><title>${dish} · ${n.toFixed(2)} kg</title></circle>`
+ offset+=size
+ return arc}).join('')
+ $('mix').innerHTML=`<svg viewBox="0 0 200 200">${arcs}<text text-anchor="middle" x="100" y="100" font-size="26" font-weight="700" fill="#192f29">${data.total.toFixed(1)}</text><text x="100" y="122" text-anchor="middle" font-size="14" fill="#64756f">Total kg</text></svg><div id="legend">${pairs.map(([dish,n],i)=>`<div class="legend"><div><i style="background:${colors[i]}"></i>${dish}</div><b>${percent?(100*n/(data.total||1)).toFixed(1)+'%':n.toFixed(1)+' kg'}</b></div>`).join('')}</div>`
+}
+function forecast(){
+ $('date').textContent='Tomorrow, '+fmt(data.tomorrow)+' · Includes a 5% prep buffer'
+ const max=Math.max(...data.plan.flatMap(p=>[p.prepared,p.predicted]))
+ $('plan').innerHTML=data.plan.filter(p=>!$('slot').selectedIndex||p.slot===$('slot').value).map(p=>
+ `<tr><td>${p.dish}</td><td>${p.slot}</td><td><div><div class="bar" style="width:${p.prepared*72/max}%"></div>${p.prepared}</div><div><div class="bar green" style="width:${p.predicted*72/max}%"></div>${p.predicted}</div></td><td><span>${p.recommended}</span></td><td>${p.expected_kg.toFixed(2)} kg</td></tr>`).join('')
+}
+function render(){
+ const titles={overview:'Waste overview',forecast:'Demand forecast',logs:'Waste logs',workflow:'How CanteenWise works'}
+ const page=Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):'overview'
+ $('heading').textContent=titles[page]
+ for(const id in titles)$(id).hidden=id!==page&&!(page==='overview'&&id==='forecast')
+ $('days').hidden=$('sub').hidden=['forecast','workflow'].includes(page)
+ document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('active',a.hash==='#'+page))
+ if(!data)return
+ overview(); forecast()
+ $('entries').innerHTML=data.logs.map(r=>`<tr><td>${r.date}</td><td>${r.dish_name}</td><td>${r.meal_slot}</td><td>${r.prepared_portions}</td><td>${r.served_portions}</td><td>${r.leftover_waste_kg} kg</td><td>${r.bin_fill_pct}%</td></tr>`).join('')
+}
+async function refresh(){
+ const id=++request
+ try{
+ const res=await demoRequest('/api/dashboard?days='+$('days').value+'&exam='+Number($('exam').checked)+'&holiday='+Number($('holiday').checked))
+ const result=await res.json()
+ if(id===request){data=result;render()}
+ }catch{ $('heading').textContent='Unable to refresh. Check the server and reload.' }
+}
+function menu(){
+ $('dish').innerHTML=data.plan.filter(p=>p.slot===$('meal').value).map(p=>'<option>'+p.dish+'</option>').join('')
+}
+const modal=document.querySelector('dialog')
+$('open').onclick=()=>{if(data){menu();$('error').textContent='';modal.showModal()}}
+$('close').onclick=()=>modal.close()
+$('meal').onchange=menu
+$('units').onclick=()=>{percent=!percent;donut()}
+$('slot').onchange=forecast
+for(const id of ['days','exam','holiday'])$(id).onchange=refresh
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault()
+ const form=e.target, body=Object.fromEntries(new FormData(form))
+ for(const k in body)if(!['meal_slot','dish_name'].includes(k))body[k]=Number(body[k])
+ e.submitter.disabled=true
+ try{
+ const res=await demoRequest('/api/log',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ if(!res.ok)throw Error((await res.json()).error)
+ modal.close();form.reset();await refresh()
+ }catch(err){$('error').textContent=err.message}
+ finally{e.submitter.disabled=false}
+}
+window.onhashchange=()=>{render();window.scrollTo(0,0)}
+window.onresize=()=>data&&line()
+render();refresh()
+setInterval(refresh,15000)
+
+</script></html>

@@ -1,5 +1,9 @@
 # CanteenWise
 
+**[Open the live interactive demo](https://canteenwise-evs.chummysequoia256.chatgpt.site)**
+
+Try **Forecast → Lunch → Holiday** to see how attendance changes the kitchen plan. You can also open `index.html` directly. The hosted and standalone versions run the calculations in your browser using a rolling synthetic calendar. Sample entries stay in the current tab for the day. The Python version below provides the persistent CSV and HTTP API. Rebuild the standalone file with `python build_demo.py` using the synthetic seed and `web/demo.js`.
+
 **Smart food waste tracking and meal demand forecasting for a college canteen**  
 BCS508 · Environmental Studies and E-Waste Management · Semester V
 
